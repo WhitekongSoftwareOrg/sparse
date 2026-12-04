@@ -1,0 +1,17 @@
+[package]
+name = "sparse"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+crossterm = "0.29"
+flate2 = "1"
+rand = { version = "0.8", default-features = false, features = ["getrandom"] }
+ratatui = { version = "0.30", default-features = false, features = ["crossterm_0_29"] }
+unicode-segmentation = "1"
+unicode-width = "0.2"
+signal-hook = "0.3"
+rustix = { version = "1", features = ["event"] }
+
+fontdue = { version = "0.9", default-features = false, features = ["std"] }
+toml_edit = "0.22"
