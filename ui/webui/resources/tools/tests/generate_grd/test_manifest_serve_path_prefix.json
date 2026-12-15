@@ -1,9 +1,0 @@
-{
-  "entries": [
-    {
-      "base_dir": "tests/mojo_bindings_webui_tsc",
-      "serve_path_prefix": "//resources/mojo",
-      "files": ["bar.mojom-webui.js"]
-    }
-  ]
-}

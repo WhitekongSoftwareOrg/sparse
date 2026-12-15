@@ -1,7 +1,0 @@
-[document web]
-++[section]
-++++[push button] name='Show Menu' label-for=[panel]
-++++[panel] name='Show Menu' labelled-by=[push button] setsize:0
-++++++[push button] name='Invalid'
-++++++[panel]
-++++++++[push button] name='Plain'

@@ -1,7 +1,0 @@
-This is a testharness.js-based test.
-[FAIL] Ensure XRCylinderLayer init and setter parameters are validated - webgl
-  assert_greater_than: radius must be a positive value expected a number greater than 0 but got 0
-[FAIL] Ensure XRCylinderLayer init and setter parameters are validated - webgl2
-  assert_greater_than: radius must be a positive value expected a number greater than 0 but got 0
-Harness: the test ran to completion.
-

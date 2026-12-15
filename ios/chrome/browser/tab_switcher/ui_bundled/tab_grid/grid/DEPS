@@ -1,8 +1,0 @@
-include_rules = [
-  # keep-sorted start
-  "+components/collaboration/public",
-  "+components/data_sharing/public",
-  "+components/saved_tab_groups/public",
-  "+ios/chrome/browser/saved_tab_groups/ui",
-  # keep-sorted end
-]

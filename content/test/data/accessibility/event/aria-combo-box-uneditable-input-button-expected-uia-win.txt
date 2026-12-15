@@ -1,4 +1,0 @@
-Name changed on role=combobox, name=Orange
-Text_TextChanged on role=description, name=Orange
-Text_TextChanged on role=document
-ValueValue changed on role=combobox, name=Orange

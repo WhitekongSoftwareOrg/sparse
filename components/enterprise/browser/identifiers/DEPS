@@ -1,4 +1,0 @@
-include_rules = [
-  "+components/keyed_service/core",
-  "+crypto/obsolete/sha1.h",
-]

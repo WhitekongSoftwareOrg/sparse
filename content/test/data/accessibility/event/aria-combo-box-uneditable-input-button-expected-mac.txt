@@ -1,3 +1,0 @@
-AXTitleChanged on AXComboBox AXTitle='Orange' AXValue='Orange'
-AXTitleChanged on AXStaticText AXValue='Orange'
-AXValueChanged on AXComboBox AXTitle='Orange' AXValue='Orange'

@@ -1,5 +1,0 @@
-include_rules = [
-  "+mojo/core/embedder",
-  "+mojo/public",
-  "+services/service_manager/public/cpp",
-]

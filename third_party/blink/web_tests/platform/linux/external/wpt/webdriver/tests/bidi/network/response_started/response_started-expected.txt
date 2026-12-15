@@ -1,5 +1,0 @@
-This is a wdspec test.
-[FAIL] test_www_authenticate
-  asyncio.exceptions.CancelledError
-Harness: the test ran to completion.
-

@@ -1,5 +1,0 @@
-include_rules = [
-  # keep-sorted start
-  "+ios/chrome/browser/screen/ui_bundled",
-  # keep-sorted end
-]

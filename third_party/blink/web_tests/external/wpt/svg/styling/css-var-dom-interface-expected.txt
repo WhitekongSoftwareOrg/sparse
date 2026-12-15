@@ -1,5 +1,0 @@
-This is a testharness.js-based test.
-[FAIL] Setting valueAsString to a CSS variable on a standalone SVGLength throws
-  assert_throws_dom: function "function() { new_length.valueAsString = 'var(--length-100px)'; }" did not throw
-Harness: the test ran to completion.
-

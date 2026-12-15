@@ -1,9 +1,0 @@
-[document web]
-++[section]
-++++[image] name='pipe'
-++++[static] name=' '
-++++[static] name=' '
-++++[static] name=' '
-++++[image] name='SVG face'
-++++[static] name=' '
-++++[image] name='clickable_image'

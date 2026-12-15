@@ -1,3 +1,0 @@
-# System-wide default applications for MIME types. Shared by postinst.include
-# and prerm.include.
-DEFAULTS_LIST="/usr/share/applications/defaults.list"

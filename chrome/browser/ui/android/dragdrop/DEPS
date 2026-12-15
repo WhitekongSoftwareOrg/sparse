@@ -1,6 +1,0 @@
-include_rules = [
-  "-chrome/android",
-  "-chrome/browser",
-  "+chrome/browser/tab",
-  "+chrome/browser/tabmodel",
-]

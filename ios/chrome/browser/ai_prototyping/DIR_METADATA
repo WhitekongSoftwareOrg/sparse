@@ -1,3 +1,0 @@
-# TODO(crbug.com/576358854): Remove //ios/chrome/browser/intelligence/kb/COMMON_METADATA
-# once the knowledge base has fully landed in //ios/agents/knowledge_base/.
-mixins: "//ios/chrome/browser/intelligence/kb/COMMON_METADATA"

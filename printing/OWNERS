@@ -1,4 +1,0 @@
-set noparent
-thestig@chromium.org
-
-per-file *_android*=file://printing/android/OWNERS
