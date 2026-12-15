@@ -41,7 +41,7 @@ Sparse abre una pestaña en cada sesión. Cada pestaña conserva su texto mientr
 
 También puedes seleccionar una pestaña con el ratón. Si no caben todas, usa las flechas de la barra superior. Los atajos con Alt y F5/F6 sirven cuando la terminal reserva las combinaciones con Ctrl.
 
-La caja empieza enfocada. Puedes escribir, pegar o hacer clic para colocar el cursor. Si pierdes el foco, haz clic en la caja o pulsa Ctrl+L.
+La caja de direcciones empieza enfocada. Pega una URL HTTP o HTTPS y pulsa Intro. Una dirección como `example.org/docs` se abre por HTTPS. En una página, Ctrl+L vuelve a enfocar la dirección y Ctrl+U borra el texto hasta el cursor.
 
 | Tecla o botón | Acción |
 | --- | --- |
@@ -51,7 +51,25 @@ La caja empieza enfocada. Puedes escribir, pegar o hacer clic para colocar el cu
 | F4 | Configuración, pendiente de implementar. |
 | Esc o Ctrl+C | Salir. |
 
-Los cuatro botones de la barra admiten clics. El texto se conserva al cambiar de fondo y se descarta al salir. Intro todavía no realiza búsquedas. La aplicación funciona sin red.
+Los cuatro botones de la barra admiten clics. El fondo animado también está disponible sin conexión.
+
+## Navegar por la web
+
+Al abrir la primera URL, Sparse busca Chromium o Google Chrome en el sistema y arranca una instancia sin ventana. El perfil se guarda en `~/.sparse/perfil-web`, de forma separada del navegador habitual. Las pestañas comparten esa instancia y tienen sus propias páginas e historial.
+
+Chromium ejecuta el HTML, CSS y JavaScript. Sparse dibuja la vista de la página en tonos de la paleta de la escena, con una trama fina en el modo gráfico. Los clics, la rueda y el teclado llegan a la página real. La barra de direcciones y los controles de Sparse siguen usando texto nativo. El modo `--text` representa la página con caracteres de puntos y tiene menos detalle visual.
+
+Puedes consultar el ejecutable detectado con `sparse --browser-path`. Si falta el motor, `sparse --install-browser` ofrece instalar el paquete de Chromium mediante el gestor del sistema en Arch y Omarchy. En otras distribuciones instala Chromium con su gestor de paquetes. `SPARSE_BROWSER` permite indicar un ejecutable concreto y `SPARSE_BROWSER_PROFILE` permite escoger el directorio del perfil.
+
+| Atajo o gesto | Acción |
+| --- | --- |
+| Intro en la barra de direcciones | Abrir la URL escrita |
+| Tab y Mayús+Tab | Recorrer controles de la página |
+| Clic o Intro | Interactuar con enlaces, botones y formularios |
+| Alt+← y Alt+→ o los botones ‹ y › | Atrás y adelante |
+| Flechas, RePág, AvPág o rueda | Desplazar el documento |
+
+`sparse --reader` activa la vista de lectura anterior con texto nativo, encabezados, listas, código y enlaces. Esta opción abre HTML estático directamente y mantiene hasta 32 entradas de historial por pestaña.
 
 ## Configuración
 

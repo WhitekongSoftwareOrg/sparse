@@ -8,6 +8,16 @@ pub struct Editor {
 }
 
 impl Editor {
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
+    pub fn replace(&mut self, text: &str) {
+        self.text.clear();
+        self.cursor = 0;
+        self.insert(text);
+    }
+
     pub fn insert(&mut self, s: &str) {
         let clean: String = s
             .chars()

@@ -27,3 +27,15 @@ Terminal=false
 Categories=Utility;
 StartupWMClass=sparse
 DESKTOP
+
+if [ "${1-}" = '--install-browser' ]; then
+    "$root/sparse" --install-browser
+elif ! "$root/sparse" --browser-path >/dev/null 2>&1; then
+    if [ -t 0 ] && [ -x /usr/bin/pacman ]; then
+        printf '¿Instalar Chromium para navegar desde Sparse? [s/N] '
+        read -r answer
+        case "$answer" in s|S|si|sí) "$root/sparse" --install-browser ;; esac
+    else
+        printf '%s\n' 'Para instalar el motor web, ejecuta sparse --install-browser.'
+    fi
+fi

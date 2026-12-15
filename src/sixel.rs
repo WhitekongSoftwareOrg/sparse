@@ -36,9 +36,7 @@ impl Grid {
             ch,
         })
     }
-    fn tiles(self, help: bool) -> Vec<Rect> {
-        let l = Layout::new(self.area);
-        let f = l.center(help);
+    fn tiles(self, l: &Layout, f: Rect) -> Vec<Rect> {
         let w = l.art.width;
         let regions = [
             Rect::new(0, l.header.bottom(), w, f.y - l.header.bottom()),
@@ -192,6 +190,7 @@ pub struct Controls {
     pub tabs: usize,
     pub active: usize,
     pub help: Option<usize>,
+    pub page: bool,
 }
 
 fn controls(out: &mut Vec<u8>, grid: Grid, scene: &Scene, density: usize, state: Controls) {
@@ -443,7 +442,7 @@ fn encode(out: &mut Vec<u8>, pixels: &[u8], w: usize, h: usize, colors: &[[u8; 3
 
 #[derive(Default)]
 pub struct Renderer {
-    last: Option<(Grid, usize, usize, usize, bool, bool)>,
+    last: Option<(Grid, usize, usize, usize, bool, Rect)>,
     controls: Option<Controls>,
     tiles: Vec<Vec<u8>>,
 }
@@ -457,17 +456,16 @@ impl Renderer {
         density: usize,
         state: Controls,
     ) -> Vec<u8> {
-        let key = (
-            grid,
-            index,
-            tick,
-            density,
-            state.hover,
-            state.help.is_some(),
-        );
+        let layout = Layout::new(grid.area);
+        let center = if state.page {
+            crate::reader::Reader::new(&layout).panel
+        } else {
+            layout.center(state.help.is_some())
+        };
+        let key = (grid, index, tick, density, state.hover, center);
         let mut out = vec![];
-        if self.last.is_none_or(|(g, i, _, d, _, help)| {
-            g != grid || i != index || d != density || help != state.help.is_some()
+        if self.last.is_none_or(|(g, i, _, d, _, old_center)| {
+            g != grid || i != index || d != density || old_center != center
         }) {
             self.tiles.clear();
             self.controls = None;
@@ -479,7 +477,8 @@ impl Renderer {
         let search_changed = self
             .controls
             .is_some_and(|old| old.notice != state.notice || old.focused != state.focused)
-            && state.help.is_none();
+            && state.help.is_none()
+            && !state.page;
         if self.controls != Some(chrome) {
             controls(&mut out, grid, scene, density, state);
             self.controls = Some(chrome);
@@ -488,7 +487,6 @@ impl Renderer {
             return out;
         }
         self.last = Some(key);
-        let layout = Layout::new(grid.area);
         let w = grid.cw * layout.art.width as usize;
         let h = grid.ch * layout.art.height as usize;
         let mut pixels = raster(scene, tick, w, h, density);
@@ -500,8 +498,8 @@ impl Renderer {
             scene,
             state.hover,
         );
-        let mut tiles = grid.tiles(state.help.is_some());
-        if state.help.is_none() {
+        let mut tiles = grid.tiles(&layout, center);
+        if state.help.is_none() && !state.page {
             if search_changed {
                 self.tiles.truncate(tiles.len());
             }
@@ -541,6 +539,30 @@ impl Renderer {
     }
 }
 
+// Keep page tiles within the reader body, clear of native URL and toolbar text.
+pub(crate) fn paint_web(grid: Grid, body: Rect, pixels: &[u8], palette: &[[u8; 3]]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut tile = Vec::new();
+    let width = body.width as usize * grid.cw;
+    let step_x = (512 / grid.cw).max(1) as u16;
+    let step_y = (300 / grid.ch).max(1) as u16;
+    for y in (0..body.height).step_by(step_y.into()) {
+        for x in (0..body.width).step_by(step_x.into()) {
+            let h = (body.height - y).min(step_y) as usize * grid.ch;
+            let w = (body.width - x).min(step_x) as usize * grid.cw;
+            let offset = x as usize * grid.cw;
+            tile.clear();
+            for row in y as usize * grid.ch..y as usize * grid.ch + h {
+                let i = row * width + offset;
+                tile.extend_from_slice(&pixels[i..i + w]);
+            }
+            write!(out, "\x1b[{};{}H", body.y + y + 1, body.x + x + 1).unwrap();
+            encode(&mut out, &tile, w, h, palette);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -568,14 +590,13 @@ mod tests {
                 ch: 27,
             };
             let l = Layout::new(grid.area);
-            for help in [false, true] {
-                let tiles = grid.tiles(help);
+            for center in [l.field, l.help(), crate::reader::Reader::new(&l).panel] {
+                let tiles = grid.tiles(&l, center);
                 for y in 0..h {
                     for x in 0..w {
                         let p = (x, y).into();
-                        let expected = l.art.contains(p)
-                            && !l.header.contains(p)
-                            && !l.center(help).contains(p);
+                        let expected =
+                            l.art.contains(p) && !l.header.contains(p) && !center.contains(p);
                         assert_eq!(
                             tiles.iter().filter(|r| r.contains(p)).count(),
                             usize::from(expected)
@@ -635,6 +656,7 @@ mod tests {
             tabs: 1,
             active: 0,
             help: None,
+            page: false,
         };
         paint_search(&mut pixels, grid, &scene, &mut colors, 2, state);
         let at = |x: u16, y: u16| pixels[y as usize * grid.ch * width + x as usize * grid.cw];
@@ -671,6 +693,7 @@ mod tests {
             tabs: 1,
             active: 0,
             help: None,
+            page: false,
         };
         let mut renderer = Renderer::default();
         let grid = Grid {

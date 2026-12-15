@@ -466,9 +466,10 @@ pub fn draw(f: &mut Frame, app: &App, tick: usize, graphics: bool) {
     let chrome = l.chrome(app.tabs.len(), app.active, app.help);
     let labels = l.labels(&chrome, app.notice.map(|n| n.0), rgb(colors[BRIGHT]));
     let ground = app.scene.ground;
+    let reading = app.tab().page() && app.help.is_none();
     if !graphics {
         app.scene.draw(f.buffer_mut(), l.art, tick);
-        crate::credit::Credit::new(area, app.index, None).text(f, &app.scene, app.hover());
+        crate::credit::Credit::new(area, app.index, None).text(f, &app.scene, app.credit_hover());
         let pattern = Pattern {
             layout: &l,
             focused: app.focused,
@@ -477,7 +478,8 @@ pub fn draw(f: &mut Frame, app: &App, tick: usize, graphics: bool) {
             dx: 1.,
             dy: 1.,
         };
-        for rect in [l.header, l.center(app.help.is_some()), l.bar] {
+        let center = (!reading).then_some(l.center(app.help.is_some()));
+        for rect in [l.header, l.bar].into_iter().chain(center) {
             for y in rect.y..rect.bottom() {
                 for x in rect.x..rect.right() {
                     let dot_x = x as f32 + 0.5;
@@ -505,6 +507,9 @@ pub fn draw(f: &mut Frame, app: &App, tick: usize, graphics: bool) {
         );
     }
     for label in labels {
+        if reading && l.field.contains(label.rect.as_position()) {
+            continue;
+        }
         if graphics
             && (l.header.contains(label.rect.as_position())
                 || l.bar.contains(label.rect.as_position()))
@@ -517,9 +522,13 @@ pub fn draw(f: &mut Frame, app: &App, tick: usize, graphics: bool) {
     if app.help.is_some() {
         return;
     }
+    if reading {
+        crate::reader::Reader::new(&l).draw(f, app, graphics);
+        return;
+    }
     let (text, caret) = app.editor().view(l.input.width);
     let content = if text.is_empty() {
-        "Escribe para buscar…".fg(DIM)
+        "Escribe una dirección web…".fg(DIM)
     } else {
         text.fg(WHITE)
     };
